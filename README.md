@@ -3,6 +3,7 @@
 A university clearance management system with appointment booking.
 
 ## Features
+
 - Student clearance tracking
 - Department staff dashboard
 - Service requests (transcripts, certificates)
@@ -10,191 +11,143 @@ A university clearance management system with appointment booking.
 - Admin panel
 
 ## Tech Stack
-- **Frontend**: Vanilla JS, HTML, CSS
+
+- **Frontend**: Vanilla JS, HTML, CSS (static pages, no build step, no `package.json`)
 - **Backend**: Node.js, Express
 - **Database**: PostgreSQL
 
----
-
-## Setup Instructions
+## Setup
 
 ### Prerequisites
+
 - Node.js 18+ installed
 - PostgreSQL installed and running
 
-### 1. Clone Repository
+### 1. Clone the repository
+
 ```bash
-git clone https://github.com/YOUR_USERNAME/clearance-system.git
-cd clearance-system
-2. Backend Setup
-bash
+git clone https://github.com/Raad0-0/clearance.git
+cd clearance
+```
+
+### 2. Backend setup
+
+```bash
 cd backend
 npm install
-Create backend/.env:
+```
 
-text
-DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/clearance_system
+Create `backend/.env`:
+
+```
+DATABASE_URL=postgres://user:password@localhost:5432/clearance_system
 PORT=3000
-3. Database Setup
+```
+
+### 3. Database setup
+
 Connect to PostgreSQL:
 
-bash
+```bash
 psql -U postgres
-Run in psql:
+```
 
-sql
+Run in `psql` (from the repository root):
+
+```sql
 CREATE DATABASE clearance_system;
 \c clearance_system
-\i db/schema.sql
-\i db/seed.sql
+\i backend/src/db/schema.sql
+\i backend/src/db/seed.sql
 \q
-Or use pgAdmin and run:
+```
 
-backend/db/schema.sql
+The schema and seed files live at `backend/src/db/schema.sql` and `backend/src/db/seed.sql` — not `backend/db/`. There is also an `npm run db:reset` script in `backend/package.json` (it runs `src/db/reset.js`).
 
-backend/db/seed.sql
+### 4. Start the backend
 
-4. Start Backend
-bash
+```bash
 cd backend
-npm start
-Backend runs on http://localhost:3000
+npm run dev
+```
 
-5. Start Frontend
-bash
-cd frontend
-# If you have live-server:
+The backend runs on http://localhost:3000. Note: `backend/package.json` has no `start` script, so `npm start` will not work — use `npm run dev` (nodemon, `src/server.js`).
+
+### 5. Start the frontend
+
+The frontend is static HTML/JS in `frontend/public/`. Serve that folder with any static server, for example from the `frontend` directory:
+
+```bash
 npx live-server public --port=5173
+```
 
-# Or use VS Code Live Server extension
-# Right-click on frontend/public/index.html → "Open with Live Server"
-Frontend runs on http://localhost:5500
+Then open `login.html`. There is no `index.html` in `frontend/public/` — the entry pages are `login.html`, `student.html`, `staff.html`, `admin.html`, and `examController.html`.
 
-Default Accounts
-Students
-Username: student1 / Password: 1234
+## Default accounts (seeded by `backend/src/db/seed.sql`)
 
-Username: student2 / Password: 1234
+Students — `student1` / `1234`, `student2` / `1234`
 
-Staff
-Library: library_staff / 1234
+Staff — `library_staff` / `1234`, `accounts_staff` / `1234`, `lab_staff` / `1234`, `hostel_staff` / `1234`, `exam_staff` / `1234`
 
-Accounts: accounts_staff / 1234
+Admin — `admin` / `1234`
 
-Lab: lab_staff / 1234
+## Project structure
 
-Hostel: hostel_staff / 1234
-
-Exam: exam_staff / 1234
-
-Admin
-Username: admin / Password: 1234
-
-Project Structure
-text
-clearance-system/
+```
+clearance/
 ├── backend/
 │   ├── src/
+│   │   ├── app.js
+│   │   ├── server.js          # Listens on port 3000
 │   │   ├── db/
-│   │   │   └── pool.js
+│   │   │   ├── pool.js
+│   │   │   ├── reset.js
+│   │   │   ├── schema.sql
+│   │   │   └── seed.sql
 │   │   ├── middleware/
-│   │   │   └── requireAuth.js
 │   │   ├── routes/
+│   │   │   ├── admin.routes.js
+│   │   │   ├── appointments.js
 │   │   │   ├── auth.routes.js
-│   │   │   ├── student.routes.js
-│   │   │   ├── staff.routes.js
+│   │   │   ├── examControllerServices.js
 │   │   │   ├── services.js
-│   │   │   └── appointments.js
+│   │   │   ├── staff.routes.js
+│   │   │   ├── student.routes.js
+│   │   │   └── studentServiceRequests.js
 │   │   ├── tokenStore.js
-│   │   └── app.js
-│   ├── db/
-│   │   ├── schema.sql
-│   │   └── seed.sql
+│   │   ├── seedMock.js
+│   │   └── utils/
 │   └── package.json
 ├── frontend/
 │   └── public/
-│       ├── css/
-│       │   └── main.css
-│       ├── js/
-│       │   ├── pages/
-│       │   │   ├── student/
-│       │   │   │   ├── booking.js
-│       │   │   │   ├── clearance.js
-│       │   │   │   ├── dashboard.js
-│       │   │   │   ├── services.js
-│       │   │   │   └── index.js
-│       │   │   ├── staff.js
-│       │   │   └── admin.js
-│       │   ├── components/
-│       │   │   ├── navbar.js
-│       │   │   └── sidebar.js
-│       │   └── auth.js
-│       ├── index.html
+│       ├── admin.html
+│       ├── examController.html
 │       ├── login.html
-│       ├── student.html
 │       ├── staff.html
-│       └── admin.html
+│       ├── student.html
+│       ├── css/
+│       └── js/
+│           ├── api.js
+│           ├── auth.js
+│           ├── components/
+│           └── pages/
 └── README.md
-API Endpoints
-Auth
-POST /api/auth/login - Login
+```
 
-GET /api/auth/me - Get current user
+## API endpoints
 
-Student
-GET /api/student/clearance-status - Get clearance status
+Auth — `POST /api/auth/login`, `GET /api/auth/me`
 
-POST /api/student/clearance-requests - Submit clearance
+Student — `GET /api/student/clearance-status`, `POST /api/student/clearance-requests`, `GET /api/services/requests`, `POST /api/services/requests`
 
-GET /api/services/requests - Get service requests
+Staff — `GET /api/staff/clearance-requests`, `PATCH /api/staff/clearance-requests/:id`
 
-POST /api/services/requests - Create service request
+Appointments — `GET /api/appointments/available`, `POST /api/appointments/book`, `GET /api/appointments/my-appointments`, `DELETE /api/appointments/:id`
 
-Staff
-GET /api/staff/clearance-requests - Get pending clearances
+## Contributing
 
-PATCH /api/staff/clearance-requests/:id - Update clearance
+Fork the repository, create a feature branch (`git checkout -b feature/amazing-feature`), commit your changes, push to the branch, and open a pull request.
 
-Appointments
-GET /api/appointments/available - Get available slots
+## License
 
-POST /api/appointments/book - Book appointment
-
-GET /api/appointments/my-appointments - Get my appointments
-
-DELETE /api/appointments/:id - Cancel appointment
-
-Contributing
-Fork the repository
-
-Create a feature branch (git checkout -b feature/amazing-feature)
-
-Commit your changes (git commit -m 'Add amazing feature')
-
-Push to the branch (git push origin feature/amazing-feature)
-
-Open a Pull Request
-
-Team
-Your Name
-
-Teammate 1
-
-Teammate 2
-
-License
 This project is for educational purposes.
-
-text
-
-***
-
-## **Step 2: Upload to GitHub**
-
-### **A. Initialize Git**
-
-```bash
-cd Clearance
-git init
-git add .
-git commit -m "Initial commit - UIU Clearance System"
